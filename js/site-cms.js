@@ -443,5 +443,32 @@
     window.dispatchEvent(new CustomEvent('cms:updated'));
   }).catch(error => {
     console.error('CMS content could not be loaded:', error);
+  }).finally(() => {
+    // Also fetch live Google Form registration links directly from Supabase
+    const cfg = window.MST_CMS_CONFIG || {};
+    const supaUrl = String(cfg.supabaseUrl || 'https://vmpahxnzobtkuiarklwg.supabase.co').replace(/\/+$/, '');
+    const anonKey = String(cfg.supabaseAnonKey || 'sb_publishable_LJ68LcCSJ80eniH2DZZwww_Ngz-sz0W').trim();
+    if (!supaUrl || !anonKey) return;
+    fetch(`${supaUrl}/rest/v1/registrations?registration_type=eq.google_form_link&is_public_link=eq.true&select=form_url,target_slots&order=created_at.desc`, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+      cache: 'no-store'
+    })
+      .then(res => (res.ok ? res.json() : []))
+      .then(rows => {
+        if (!Array.isArray(rows) || !rows.length) return;
+        const supaEntries = rows
+          .filter(r => isGoogleFormUrl(r.form_url))
+          .map(r => ({
+            collection: 'google-forms',
+            published: true,
+            link_url: r.form_url,
+            data: { targets: Array.isArray(r.target_slots) ? r.target_slots : [] }
+          }));
+        if (supaEntries.length) {
+          applyRegistrationForms(supaEntries, [{ collection: 'google-forms', mode: 'replace' }]);
+          window.dispatchEvent(new CustomEvent('cms:updated'));
+        }
+      })
+      .catch(() => {});
   });
 })();

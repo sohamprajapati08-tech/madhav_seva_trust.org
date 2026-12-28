@@ -794,7 +794,133 @@
   function renderTimeline(host, actions, q) { host.innerHTML = `<div id="t1"></div><div id="t2"></div>`; renderCollection($("#t1"), actions, "home-timeline", "Home Milestone", q); renderCollection($("#t2"), document.createElement("div"), "about-timeline", "About Milestone", q); }
   function renderBanners(host, actions, q) { host.innerHTML = `<div id="b1"></div><div id="b2"></div>`; renderCollection($("#b1"), actions, "announcements", "Announcement", q); renderCollection($("#b2"), document.createElement("div"), "event-popups", "Popup", q); }
   function renderDonations(host, actions, q) { host.innerHTML = `<div class="callout">No card details, UPI PINs, or <code>RAZORPAY_KEY_SECRET</code> are ever stored in frontend code.</div><div id="d1"></div><div class="g-card"><div class="g-card-head"><h2>Donation Page Content</h2></div>${contentTable(["donation"], q)}</div>`; bindContentEdit(host); renderCollection($("#d1"), actions, "donation-amounts", "Amount Button", q); }
-  function renderMarriage(host, actions, q) { host.innerHTML = `<div id="m1"></div><div id="m2"></div>`; renderCollection($("#m1"), actions, "google-forms", "Google Form", q); renderCollection($("#m2"), document.createElement("div"), "process-steps", "Process Step", q); }
+  function renderMarriage(host, actions, q) {
+    const SLOT_OPTIONS = [
+      { id: "popup", label: "Homepage Popup (નોંધણી કરો ↗)" },
+      { id: "home-hero", label: "Homepage Hero Button" },
+      { id: "home-impact", label: "Samuh Lagn 2027 Section" },
+      { id: "nav", label: "Header Menu (લગ્ન માટે નોંધણી)" },
+      { id: "contact", label: "Contact Page Card" },
+      { id: "announcement", label: "Scrolling Announcement Bar" },
+    ];
+    const isValidGForm = (u) => {
+      try {
+        const p = new URL(u);
+        return p.protocol === "https:" && (p.hostname === "forms.gle" || (p.hostname === "docs.google.com" && p.pathname.startsWith("/forms/")));
+      } catch { return false; }
+    };
+
+    host.innerHTML = `
+      <div class="g-card">
+        <div class="g-card-head">
+          <h2>Google Form Registration Links (Supabase Live)</h2>
+          <span class="g-badge b-green">Direct Form · No WhatsApp</span>
+        </div>
+        <p style="margin:0 0 14px;color:var(--text-muted);font-size:13px;">Add your Google Form URL below and pick which website buttons (including the <strong>Homepage Popup</strong>) should open it directly.</p>
+        <div id="gf-list"><div class="empty-state">Loading Google Forms from Supabase...</div></div>
+      </div>
+      <div id="m2"></div>
+    `;
+    renderCollection($("#m2"), document.createElement("div"), "process-steps", "Process Step", q);
+
+    const openGFormDrawer = (rec = {}) => {
+      const selected = Array.isArray(rec.target_slots) ? rec.target_slots : ["popup", "home-hero", "home-impact", "nav", "contact", "announcement"];
+      openDrawer(rec.id ? "Edit Google Form" : "Add Google Form Link", `
+        <form id="gf-form" class="form-grid">
+          <label class="g-field full">Form Name<input name="title" value="${esc(rec.title || "સમૂહલગ્ન 2027 નોંધણી")}" required></label>
+          <label class="g-field full">Google Form URL (https://docs.google.com/forms/... or https://forms.gle/...)<input name="form_url" type="url" value="${esc(rec.form_url || "")}" placeholder="https://forms.gle/..." required></label>
+          <div class="full" style="display:grid;gap:8px;padding:12px;border:1px solid var(--border);border-radius:10px;">
+            <strong style="font-size:12.5px">Open this Google Form directly on:</strong>
+            ${SLOT_OPTIONS.map((s) => `<label class="switch-row"><span>${esc(s.label)}</span><input type="checkbox" name="slot" value="${s.id}" ${selected.includes(s.id) ? "checked" : ""}></label>`).join("")}
+          </div>
+          <label class="switch-row full"><span>Active &amp; Visible on Live Website</span><input name="is_public_link" type="checkbox" ${rec.is_public_link !== false ? "checked" : ""}></label>
+          <div class="full" style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+            <button class="g-btn g-btn-outlined" type="button" id="dc">Cancel</button>
+            <button class="g-btn g-btn-primary" type="submit">Save Google Form</button>
+          </div>
+        </form>`, (body) => {
+        $("#dc", body).onclick = closeDrawer;
+        $("#gf-form", body).onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const formUrl = String(fd.get("form_url") || "").trim();
+          const slots = fd.getAll("slot").map(String);
+          if (!isValidGForm(formUrl)) { toast("Enter a valid https://docs.google.com/forms/... or https://forms.gle/... link.", "error"); return; }
+          if (!slots.length) { toast("Select at least one button/slot.", "error"); return; }
+          const supa = window.MadhavSupabase;
+          const session = supa?.isConfigured() ? supa.getSession() : null;
+          if (!session?.access_token) { toast("Sign in with your Supabase Owner account to save Google Forms.", "error"); return; }
+          try {
+            const payload = {
+              registration_type: "google_form_link",
+              title: String(fd.get("title") || "").trim(),
+              form_url: formUrl,
+              target_slots: slots,
+              is_public_link: Boolean(e.target.is_public_link.checked),
+              status: "confirmed",
+            };
+            const endpoint = rec.id
+              ? `${CFG.supabaseUrl}/rest/v1/registrations?id=eq.${encodeURIComponent(rec.id)}`
+              : `${CFG.supabaseUrl}/rest/v1/registrations`;
+            const res = await fetch(endpoint, {
+              method: rec.id ? "PATCH" : "POST",
+              headers: { "Content-Type": "application/json", apikey: CFG.supabaseAnonKey, Authorization: `Bearer ${session.access_token}`, Prefer: "return=representation" },
+              body: JSON.stringify(payload),
+            });
+            if (!res.ok) { const err = await res.json().catch(() => null); throw new Error(err?.message || "Failed to save Google Form."); }
+            logActivity("google_form.saved", "registrations", rec.id || "new", payload.title);
+            toast("Google Form saved! Live website popup & buttons updated.", "success");
+            closeDrawer();
+            loadGForms();
+          } catch (err) { toast(err.message, "error"); }
+        };
+      });
+    };
+
+    actions.innerHTML = `<button class="g-btn g-btn-primary g-btn-sm" id="gf-add">+ Add Google Form</button>`;
+    $("#gf-add").onclick = () => openGFormDrawer();
+
+    const loadGForms = async () => {
+      const box = $("#gf-list");
+      if (!box) return;
+      try {
+        const supa = window.MadhavSupabase;
+        const session = supa?.isConfigured() ? supa.getSession() : null;
+        const res = await fetch(`${CFG.supabaseUrl}/rest/v1/registrations?registration_type=eq.google_form_link&order=created_at.desc`, {
+          headers: { apikey: CFG.supabaseAnonKey, Authorization: `Bearer ${session?.access_token || CFG.supabaseAnonKey}` },
+        });
+        const rows = res.ok ? await res.json() : [];
+        if (!rows.length) {
+          box.innerHTML = `<div class="empty-state">No Google Form links added yet. Click <strong>+ Add Google Form</strong> above to connect your Popup &amp; Registration buttons!</div>`;
+          return;
+        }
+        box.innerHTML = `<div class="table-wrap"><table class="g-table"><thead><tr><th>Name</th><th>Google Form URL</th><th>Assigned Buttons</th><th>Status</th><th></th></tr></thead><tbody>
+          ${rows.map((r) => `<tr>
+            <td><strong>${esc(r.title)}</strong></td>
+            <td><a href="${esc(safeHref(r.form_url))}" target="_blank" rel="noopener noreferrer">${esc(String(r.form_url).slice(0, 42))}… ↗</a></td>
+            <td>${(Array.isArray(r.target_slots) ? r.target_slots : []).map((s) => `<span class="g-badge b-blue">${esc(s)}</span>`).join(" ")}</td>
+            <td><span class="g-badge ${r.is_public_link ? "b-green" : "b-gray"}">${r.is_public_link ? "Live" : "Hidden"}</span></td>
+            <td><button class="g-btn g-btn-outlined g-btn-sm" data-gfe="${esc(r.id)}">Edit</button> <button class="g-btn g-btn-danger g-btn-sm" data-gfd="${esc(r.id)}">Delete</button></td>
+          </tr>`).join("")}
+        </tbody></table></div>`;
+        $$("[data-gfe]", box).forEach((b) => (b.onclick = () => openGFormDrawer(rows.find((x) => x.id === b.dataset.gfe))));
+        $$("[data-gfd]", box).forEach((b) => (b.onclick = async () => {
+          if (!confirm("Delete this Google Form link?")) return;
+          const session = window.MadhavSupabase?.getSession();
+          if (!session?.access_token) { toast("Sign in with Supabase Owner account.", "error"); return; }
+          await fetch(`${CFG.supabaseUrl}/rest/v1/registrations?id=eq.${encodeURIComponent(b.dataset.gfd)}`, {
+            method: "DELETE",
+            headers: { apikey: CFG.supabaseAnonKey, Authorization: `Bearer ${session.access_token}` },
+          });
+          toast("Deleted.", "success");
+          loadGForms();
+        }));
+      } catch (err) {
+        box.innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+      }
+    };
+    loadGForms();
+  }
   function renderContact(host, actions, q) { host.innerHTML = `<div class="g-card"><div class="g-card-head"><h2>Contact Settings</h2></div>${contentTable(["contact"], q)}</div><div id="f1"></div>`; bindContentEdit(host); renderCollection($("#f1"), actions, "faqs", "FAQ", q); }
 
   function renderNavigation(host, actions) {
