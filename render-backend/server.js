@@ -52,7 +52,7 @@ function isAllowedOrigin(origin) {
   if (!origin) return false;
   if (ALLOWED_ORIGINS.has("*") || ALLOWED_ORIGINS.has(origin)) return true;
   if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
-  if (/^https:\/\/[a-z0-9-]+--madhavsevatrustgandhinagar\.netlify\.app$/i.test(origin)) return true;
+  if (/^https:\/\/([a-z0-9-]+--)?madhavsevatrustgandhinagar2?\.netlify\.app$/i.test(origin)) return true;
   return false;
 }
 
