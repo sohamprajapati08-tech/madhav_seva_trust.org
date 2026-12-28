@@ -1012,7 +1012,63 @@
         <tbody><tr><td><span class="g-badge b-blue">owner</span></td><td>Full</td><td>Full</td><td>Yes</td></tr><tr><td><span class="g-badge b-green">admin</span></td><td>Full</td><td>View</td><td>Yes</td></tr><tr><td><span class="g-badge b-amber">editor</span></td><td>Publish</td><td>—</td><td>No</td></tr><tr><td><span class="g-badge b-gray">staff</span></td><td>Draft</td><td>—</td><td>No</td></tr></tbody></table></div>
       <div class="g-card"><div class="g-card-head"><h2>Directory</h2></div><table class="g-table"><thead><tr><th>Email</th><th>Role</th><th>Status</th></tr></thead>
         <tbody>${state.meta.users.map((u) => `<tr><td>${esc(u.email)}</td><td><span class="g-badge b-blue">${esc(u.role)}</span></td><td><span class="g-badge b-green">Active</span></td></tr>`).join("")}</tbody></table></div>
+    </div>
+    <div class="g-card">
+      <div class="g-card-head">
+        <h2>Payment Record Access Credentials</h2>
+        <span id="pr-cred-badge" class="g-badge b-gray">Supabase Owner Only</span>
+      </div>
+      <p style="margin:0 0 14px;color:var(--text-muted);font-size:13px;">Set or change the email ID and secret password used to unlock your separate <strong>Payment Record</strong> vault page. Passwords are bcrypt-hashed on the server and never stored in frontend code.</p>
+      <form id="pr-cred-form" class="form-grid" style="max-width:560px">
+        <label class="g-field full">Allowed Email ID<input id="pr-cred-email" type="email" value="sohamprajapati08@gmail.com" required></label>
+        <label class="g-field full">New Secret Password (min 6 chars)<input id="pr-cred-secret" type="password" minlength="6" autocomplete="new-password" placeholder="Enter new secret password" required></label>
+        <div class="full"><button class="g-btn g-btn-primary" type="submit">Update Payment Record Login</button></div>
+      </form>
+      <p id="pr-cred-status" class="g-status"></p>
     </div>`;
+
+    const supa = window.MadhavSupabase;
+    const session = supa?.isConfigured() ? supa.getSession() : null;
+    if (session?.access_token) {
+      fetch(`${CFG.supabaseUrl}/rest/v1/rpc/admin_get_payment_record_email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: CFG.supabaseAnonKey, Authorization: `Bearer ${session.access_token}` },
+        body: "{}",
+      }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+        if (!d) return;
+        if (d.email) $("#pr-cred-email").value = d.email;
+        const b = $("#pr-cred-badge");
+        if (b) { b.className = `g-badge ${d.is_configured ? "b-green" : "b-amber"}`; b.textContent = d.is_configured ? "Configured" : "Not Set Yet"; }
+      }).catch(() => {});
+    }
+
+    $("#pr-cred-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const st = $("#pr-cred-status");
+      const activeSession = supa?.isConfigured() ? supa.getSession() : null;
+      if (!activeSession?.access_token) {
+        st.className = "g-status error";
+        st.textContent = "Sign in with your Supabase Owner account to update Payment Record credentials.";
+        return;
+      }
+      st.className = "g-status"; st.textContent = "Saving securely...";
+      try {
+        const res = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/admin_set_payment_record_access`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: CFG.supabaseAnonKey, Authorization: `Bearer ${activeSession.access_token}` },
+          body: JSON.stringify({ p_email: $("#pr-cred-email").value.trim(), p_secret: $("#pr-cred-secret").value }),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(data?.message || data?.error || "Update failed.");
+        $("#pr-cred-secret").value = "";
+        st.className = "g-status success"; st.textContent = "Payment Record email & secret password updated!";
+        const b = $("#pr-cred-badge");
+        if (b) { b.className = "g-badge b-green"; b.textContent = "Configured"; }
+        toast("Payment Record login updated!", "success");
+      } catch (err) {
+        st.className = "g-status error"; st.textContent = err.message;
+      }
+    };
   }
 
   function renderLogsTable(logs) {

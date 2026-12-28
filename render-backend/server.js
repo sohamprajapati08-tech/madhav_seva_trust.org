@@ -219,15 +219,54 @@ async function logPaymentToSupabase(event, orderData) {
   const url = process.env.SUPABASE_URL?.replace(/\/+$/, "");
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) return;
+  const authHeaders = {
+    apikey: serviceKey,
+    Authorization: `Bearer ${serviceKey}`,
+    "Content-Type": "application/json",
+  };
   try {
+    // 1. Upsert into private public.payment_records table
+    if (orderData?.orderId) {
+      await fetch(`${url}/rest/v1/payment_records?on_conflict=order_id`, {
+        method: "POST",
+        headers: { ...authHeaders, Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({
+          order_id: orderData.orderId,
+          payment_id: orderData.paymentId || "",
+          donor_name: orderData.donor?.name || "",
+          donor_email: orderData.donor?.email || "",
+          donor_phone: orderData.donor?.phone || "",
+          amount_paise: Number(orderData.amountPaise || 0),
+          currency: orderData.currency || "INR",
+          purpose: orderData.purpose || "general",
+          donor_note: orderData.note || "",
+          payment_method: orderData.paymentMethod || "",
+          status: orderData.status || "created",
+        }),
+      });
+    }
+
+    // 2. If donor sent a message/note on order creation, also save to contact_messages
+    if (event === "payment.order.created" && orderData?.note) {
+      await fetch(`${url}/rest/v1/contact_messages`, {
+        method: "POST",
+        headers: { ...authHeaders, Prefer: "return=minimal" },
+        body: JSON.stringify({
+          sender_name: orderData.donor?.name || "",
+          sender_email: orderData.donor?.email || "",
+          sender_phone: orderData.donor?.phone || "",
+          source: "donation_note",
+          subject: `Donation Note (${orderData.purpose || "general"})`,
+          message: orderData.note,
+          status: "new",
+        }),
+      });
+    }
+
+    // 3. Record audit trail entry
     await fetch(`${url}/rest/v1/activity_logs`, {
       method: "POST",
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal",
-      },
+      headers: { ...authHeaders, Prefer: "return=minimal" },
       body: JSON.stringify({
         actor_email: orderData?.donor?.email || "donor",
         actor_role: "payment",
