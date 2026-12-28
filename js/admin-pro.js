@@ -231,12 +231,12 @@
   async function uploadMedia(file) {
     if (!CFG.allowedMimeTypes.includes(file.type)) throw new Error(`Unsupported file type: ${file.type}`);
     if (window.MadhavSupabase?.isConfigured() && window.MadhavSupabase?.getSession()) {
-      if (file.size > 50 * 1024 * 1024) throw new Error("Max Supabase upload size is 50 MB.");
+      if (file.size > 100 * 1024 * 1024) throw new Error("Max Supabase upload size is 100 MB.");
       const publicUrl = await window.MadhavSupabase.uploadMedia(file);
       logActivity("media.uploaded", "media", publicUrl, file.name);
       return publicUrl;
     }
-    if (file.size > (CFG.maxUploadBytes || 4 * 1024 * 1024)) throw new Error("Max upload size is 4 MB.");
+    if (file.size > (4 * 1024 * 1024)) throw new Error("Max Netlify upload size is 4 MB. Sign in with Supabase Owner account for 100 MB uploads.");
     const res = await apiReq("?upload=1", { method: "POST", headers: { "Content-Type": file.type }, body: file });
     logActivity("media.uploaded", "media", res.url, file.name);
     return res.url;
@@ -653,7 +653,7 @@
       <label class="g-field full">Key<input name="content_key" value="${esc(rec.content_key || "")}" required></label>
       <label class="g-field full">Label<input name="label" value="${esc(rec.label || "")}" required></label>
       <label class="g-field full">Value<textarea name="value" rows="5">${esc(rec.value || "")}</textarea></label>
-      <label class="g-field full">Upload Media (max 4 MB)<input type="file" id="cf-up" accept="image/*,video/mp4,video/webm"></label>
+      <label class="g-field full">Upload Media (max 100 MB)<input type="file" id="cf-up" accept="image/*,video/mp4,video/webm"></label>
       <label class="g-field">Order<input name="sort_order" type="number" value="${Number(rec.sort_order || 0)}"></label>
       <label class="switch-row" style="align-self:end;"><span>Published</span><input name="active" type="checkbox" ${rec.active !== false ? "checked" : ""}></label>
       <div class="full" style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;"><button class="g-btn g-btn-outlined" type="button" id="dc">Cancel</button><button class="g-btn g-btn-primary" type="submit">Save &amp; Publish</button></div>
@@ -676,7 +676,7 @@
     $("#gal-add").onclick = () => openEntryDrawer({ collection: "gallery", title: "", description: "", published: true, sort_order: 0, data: { category: "samuhlagna" } }, "Gallery Item");
     const items = state.cms.entries.filter((e) => e.collection === "gallery" && (state.galleryFilter === "all" || (e.data?.category || "community") === state.galleryFilter) && (!q || `${e.title} ${e.description}`.toLowerCase().includes(q)));
     host.innerHTML = `
-      <div id="dz" class="dropzone"><strong>Drop photos or videos here to upload</strong><br><small style="color:var(--text-muted)">JPEG, PNG, WebP, GIF, MP4, WebM · Max 4 MB</small><input id="dz-in" type="file" accept="image/*,video/mp4,video/webm" hidden></div>
+      <div id="dz" class="dropzone"><strong>Drop photos or videos here to upload</strong><br><small style="color:var(--text-muted)">JPEG, PNG, WebP, GIF, MP4, WebM · Max 100 MB (Supabase Storage)</small><input id="dz-in" type="file" accept="image/*,video/mp4,video/webm" hidden></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">${[["all","All"],["samuhlagna","Samuh Lagn"],["service","Service"],["community","Community"]].map(([id,l]) => `<button class="g-chip ${state.galleryFilter===id?"active":""}" data-gf="${id}">${l}</button>`).join("")}</div>
       ${items.length ? `<div class="media-grid">${items.map((x) => `<article class="media-card"><div class="media-thumb">${x.video_url ? `<video src="${esc(safeHref(x.video_url))}" muted preload="metadata"></video>` : x.image_url ? `<img src="${esc(safeHref(x.image_url))}" alt="${esc(x.title)}">` : ""}</div><div class="media-body"><strong>${esc(x.title)}</strong><small>${esc(x.data?.category || "community")} · ${x.published ? "Published" : "Draft"}</small><div style="display:flex;gap:6px;"><button class="g-btn g-btn-outlined g-btn-sm" data-ee="${esc(x.id)}">Edit</button><button class="g-btn g-btn-danger g-btn-sm" data-de="${esc(x.id)}">Delete</button></div></div></article>`).join("")}</div>` : `<div class="g-card empty-state">No media items in this category.</div>`}
     `;
@@ -767,7 +767,7 @@
       <label class="g-field">Video URL<input name="video_url" value="${esc(rec.video_url||"")}"></label>
       <label class="g-field">Link URL<input name="link_url" value="${esc(rec.link_url||"")}"></label>
       <label class="g-field">Order<input name="sort_order" type="number" value="${Number(rec.sort_order||0)}"></label>
-      <label class="g-field full">Upload Media (max 4 MB)<input type="file" id="ef-up" accept="image/*,video/mp4,video/webm"></label>
+      <label class="g-field full">Upload Media (max 100 MB)<input type="file" id="ef-up" accept="image/*,video/mp4,video/webm"></label>
       <label class="switch-row"><span>Published</span><input name="published" type="checkbox" ${rec.published!==false?"checked":""}></label>
       <div class="full" style="display:flex;justify-content:flex-end;gap:8px;"><button class="g-btn g-btn-outlined" type="button" id="dc">Cancel</button><button class="g-btn g-btn-primary" type="submit">Save</button></div>
     </form>`, (body) => {

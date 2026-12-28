@@ -9,7 +9,7 @@ values
     'cms-media',
     'cms-media',
     true,
-    52428800, -- 50 MB max
+    104857600, -- 100 MB max
     array[
       'image/jpeg',
       'image/png',

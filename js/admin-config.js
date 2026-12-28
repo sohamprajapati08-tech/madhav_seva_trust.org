@@ -15,7 +15,7 @@ window.MST_CMS_CONFIG = {
   netlifyCmsApi: "/api/site-cms",
   siteUrl: "https://madhavsevatrustgandhinagar.netlify.app",
   timezone: "Asia/Kolkata",
-  maxUploadBytes: 4 * 1024 * 1024, // 4 MB limit for Netlify Function uploads; Supabase supports up to 50 MB
+  maxUploadBytes: 100 * 1024 * 1024, // 100 MB limit for Supabase Storage uploads (4 MB for legacy Netlify Function)
   allowedMimeTypes: [
     "image/jpeg",
     "image/png",
