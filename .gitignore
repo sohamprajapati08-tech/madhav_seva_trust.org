@@ -1,0 +1,40 @@
+# ============================================================================
+# Madhav Seva Trust — .gitignore (Protect Secrets, Keys & Build Artifacts)
+# ============================================================================
+
+# Environment variables & secrets (NEVER commit real secrets!)
+.env
+.env.*
+!.env.example
+!render-backend/.env.example
+
+# Razorpay & payment key exports
+*rzp-key*
+rzp*.csv
+*.csv
+
+# Private keys & certificates
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.json
+service-account*.json
+
+# Node dependencies & logs
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local build / deploy caches
+.netlify/
+.supabase/
+dist/
+*.log
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

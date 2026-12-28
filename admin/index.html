@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="gu" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Console | Madhav Seva Trust</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+Gujarati:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/admin-pro.css">
+</head>
+<body class="g-admin">
+  <!-- ===================== AUTH SCREEN (GOOGLE STYLE) ===================== -->
+  <section id="auth-screen" class="g-auth-screen">
+    <div class="g-auth-card">
+      <div class="g-auth-brand">
+        <img src="../assets/gadhav-logo.png" alt="Madhav Seva Trust">
+        <div>
+          <strong>Madhav Seva Trust</strong>
+          <span>Admin Console · CMS Studio</span>
+        </div>
+      </div>
+
+      <h1 class="g-auth-title">Sign in</h1>
+      <p class="g-auth-sub">to continue to <strong>Admin Console</strong></p>
+      <div id="backend-mode-pill" class="g-pill">Checking backend...</div>
+
+      <div class="g-auth-tabs" role="tablist">
+        <button id="auth-tab-supabase" type="button" class="active" role="tab">Supabase Account</button>
+        <button id="auth-tab-pin" type="button" role="tab">Admin PIN</button>
+      </div>
+
+      <form id="supabase-login-form" class="g-auth-form">
+        <label class="g-field">
+          <span>Email address</span>
+          <input id="login-email" type="email" autocomplete="email" placeholder="owner@madhavsevatrust.org" required>
+        </label>
+        <label class="g-field">
+          <span>Password</span>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        </label>
+        <div class="g-auth-actions">
+          <button id="forgot-password-btn" class="g-text-btn" type="button">Forgot password?</button>
+          <button class="g-btn g-btn-primary" type="submit">Next</button>
+        </div>
+      </form>
+
+      <form id="pin-login-form" class="g-auth-form" hidden>
+        <label class="g-field">
+          <span>Server Admin PIN (12+ chars)</span>
+          <input id="login-pin" type="password" autocomplete="current-password" placeholder="Enter ADMIN_PIN" required>
+        </label>
+        <div class="g-auth-actions">
+          <span style="font-size:12px;color:var(--text-muted)">Protected by rate limit</span>
+          <button class="g-btn g-btn-primary" type="submit">Sign in</button>
+        </div>
+      </form>
+
+      <p id="auth-status" class="g-status" role="status" aria-live="polite"></p>
+      <div class="g-auth-footer">
+        <a href="../index.html">← Public Website</a>
+        <span>Privacy · Security · TLS</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GOOGLE ADMIN CONSOLE SHELL ===================== -->
+  <div id="admin-app" class="g-shell" hidden>
+    <!-- Top App Bar -->
+    <header class="g-topbar">
+      <div class="g-topbar-left">
+        <button id="sidebar-toggle" class="g-icon-btn" type="button" aria-label="Main menu">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <a class="g-logo" href="#" id="logo-home">
+          <img src="../assets/gadhav-logo.png" alt="Logo">
+          <span class="g-logo-title"><strong>Madhav Seva</strong> <span>Admin</span></span>
+        </a>
+      </div>
+
+      <!-- Omnibox Global Search -->
+      <div class="g-omnibox">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="global-search-input" type="search" placeholder="Search for users, pages, gallery, festivals, settings (Ctrl+K)">
+        <kbd>Ctrl K</kbd>
+      </div>
+
+      <div class="g-topbar-right">
+        <span id="ist-clock" class="g-clock" title="Asia/Kolkata">IST</span>
+        <button id="btn-live-preview" class="g-icon-btn" type="button" title="Live Site Preview">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </button>
+        <button id="btn-theme-toggle" class="g-icon-btn" type="button" title="Toggle Dark/Light Mode">
+          <svg id="theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="btn-notifications" class="g-icon-btn g-notif-btn" type="button" title="Notifications">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notif-dot" class="g-notif-dot" hidden></span>
+        </button>
+        <button id="btn-user-menu" class="g-avatar-btn" type="button" title="Account">
+          <span id="user-avatar">M</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="sidebar-backdrop" class="g-backdrop" hidden></div>
+
+    <!-- Collapsible Left Navigation Drawer -->
+    <aside id="sidebar" class="g-sidebar" aria-label="Admin navigation">
+      <nav class="g-nav">
+        <button type="button" class="g-nav-item active" data-module="dashboard">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="builder">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Visual Builder (Live)</span>
+        </button>
+
+        <div class="g-nav-label">Directory</div>
+        <button type="button" class="g-nav-item" data-module="users">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Users &amp; Roles</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="contact">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>Contact &amp; FAQs</span>
+        </button>
+
+        <div class="g-nav-label">Content Apps</div>
+        <button type="button" class="g-nav-item" data-module="homepage">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="6" rx="1.5"/><rect x="3" y="11" width="8" height="10" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/></svg>
+          <span>Homepage Builder</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="pages">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          <span>Pages</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="about">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>About &amp; Leadership</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="services">
+          <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l7.1-1.01z"/></svg>
+          <span>Services</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="gallery">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Gallery &amp; Media</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="events">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Events &amp; Programs</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="timeline">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Timeline</span>
+        </button>
+
+        <div class="g-nav-label">Design &amp; Growth</div>
+        <button type="button" class="g-nav-item" data-module="festivals">
+          <svg viewBox="0 0 24 24"><path d="M12 2c2 4 4 6 4 9a4 4 0 1 1-8 0c0-3 2-5 4-9z"/><path d="M4 19h16"/></svg>
+          <span>Festivals &amp; Themes</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="banners">
+          <svg viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11 16v4"/></svg>
+          <span>Banners &amp; Popups</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="navigation">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>Navigation &amp; Footer</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="theme">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18v-9h9"/></svg>
+          <span>Branding &amp; Theme</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="seo">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span>SEO Console</span>
+        </button>
+
+        <div class="g-nav-label">Trust Operations</div>
+        <button type="button" class="g-nav-item" data-module="donations">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>Donations</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="marriage">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>
+          <span>Samuh Lagn</span>
+        </button>
+
+        <div class="g-nav-label">Security &amp; Data</div>
+        <button type="button" class="g-nav-item" data-module="logs">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Audit &amp; Security</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="revisions">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+          <span>Revision History</span>
+        </button>
+        <button type="button" class="g-nav-item" data-module="backup">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>Backup &amp; Restore</span>
+        </button>
+      </nav>
+
+      <div class="g-sidebar-footer">
+        <a href="../index.html" target="_blank" rel="noopener noreferrer" class="g-btn g-btn-outlined g-btn-sm g-btn-block">Live Site ↗</a>
+        <button id="logout-btn" type="button" class="g-btn g-btn-danger-text g-btn-sm g-btn-block">Sign out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <main class="g-main">
+      <div class="g-page-header">
+        <div>
+          <div class="g-crumbs">
+            <span>Admin Console</span><span>›</span><strong id="breadcrumb-current">Home</strong>
+          </div>
+          <h1 id="module-title">Home</h1>
+          <p id="module-subtitle">Manage Madhav Seva Trust website, users, content, themes and security.</p>
+        </div>
+        <div id="module-actions" class="g-page-actions"></div>
+      </div>
+
+      <section id="module-content" class="g-content"></section>
+    </main>
+  </div>
+
+  <!-- Slide-over Editor Drawer -->
+  <div id="modal-backdrop" class="g-overlay" hidden>
+    <div class="g-drawer" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="g-drawer-head">
+        <h2 id="modal-title">Edit</h2>
+        <button id="modal-close" class="g-icon-btn" type="button" aria-label="Close">×</button>
+      </div>
+      <div id="modal-body" class="g-drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- Command Palette (Ctrl+K) -->
+  <div id="cmd-backdrop" class="g-overlay g-overlay-center" hidden>
+    <div class="g-cmd-dialog" role="dialog" aria-modal="true" aria-label="Quick command palette">
+      <div class="g-cmd-input-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="cmd-input" type="text" placeholder="Type a command or module name...">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="cmd-results" class="g-cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- Live Website Preview Modal -->
+  <div id="preview-backdrop" class="g-overlay g-overlay-center" hidden>
+    <div class="g-preview-modal" role="dialog" aria-modal="true" aria-label="Live Website Preview">
+      <div class="g-preview-bar">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <strong>Live Preview</strong>
+          <select id="preview-page-select" class="g-select-sm">
+            <option value="../index.html">Home (index.html)</option>
+            <option value="../about.html">About (about.html)</option>
+            <option value="../services.html">Services (services.html)</option>
+            <option value="../gallery.html">Gallery (gallery.html)</option>
+            <option value="../donation.html">Donation (donation.html)</option>
+            <option value="../contact.html">Contact (contact.html)</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="g-chip active" data-vp="100%">Desktop</button>
+          <button class="g-chip" data-vp="768px">Tablet</button>
+          <button class="g-chip" data-vp="390px">Mobile</button>
+          <button id="preview-close" class="g-icon-btn" type="button">×</button>
+        </div>
+      </div>
+      <div class="g-preview-stage">
+        <iframe id="preview-iframe" src="../index.html" title="Website preview"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="g-toasts" aria-live="polite"></div>
+
+  <script src="../js/festival-runtime.js"></script>
+  <script src="../js/admin-config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/admin-pro.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="gu">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ભરતગિરી ગોસ્વામી માટે દાન — સમૂહલગ્ન અને સમાજ સેવા માટે સહયોગ.">
+  <title>દાન | માધવ સેવા ટ્રસ્ટ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Noto+Serif+Gujarati:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header"><div class="container nav-wrap">
+    <a class="brand" href="index.html"><img class="brand-logo" src="assets/gadhav-logo.png" alt="માધવ સેવા ટ્રસ્ટ logo" data-cms-key="global.logo"><span><strong data-cms-key="global.brand">માધવ સેવા ટ્રસ્ટ</strong><small data-cms-key="global.tagline">સેવા • સંસ્કાર • સમાજ</small></span></a>
+    <button class="nav-toggle" aria-label="મેનુ ખોલો" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav-links">
+      <a href="index.html" data-i18n="nav_home">હોમ</a><a href="about.html" data-i18n="nav_about">અમારા વિશે</a><a href="services.html" data-i18n="nav_services">સેવાઓ</a><a href="gallery.html" data-i18n="nav_gallery">ગેલેરી</a><a class="active" href="donation.html" data-i18n="nav_donation">દાન</a><a href="contact.html" data-i18n="nav_contact">સંપર્ક</a>
+      <label class="language-select"><span aria-hidden="true">◎</span><select id="language-select"><option value="gu">ગુજરાતી</option><option value="hi">हिंदी</option><option value="en">English</option></select></label>
+      <a class="btn btn-small" href="#" data-cms-href="home.hero.register_url" target="_blank" rel="noopener noreferrer" data-i18n="nav_register" hidden>લગ્ન માટે નોંધણી</a>
+    </nav>
+  </div></header>
+  <main>
+    <section class="page-hero donation-hero"><div class="page-hero-bg donation-bg"></div><div class="container page-hero-content reveal"><span class="eyebrow light" data-cms-key="donation.hero.label">હૃદયપૂર્વક દાન આપો</span><h1><span data-cms-key="donation.hero.title">સેવામાં</span> <em data-cms-key="donation.hero.highlight">સહયોગ</em></h1><p data-cms-key="donation.hero.description">તમારું દાન સમાજની એક બહેન/ભાઈને સન્માનભર્યો અને સુરક્ષિત નવો આરંભ આપે છે.</p></div></section>
+    <section class="section donation-section"><div class="container donation-grid">
+      <div class="donation-copy reveal"><span class="eyebrow" data-cms-key="donation.impact.eyebrow">તમારા દાનની અસર</span><h2><span data-cms-key="donation.impact.heading">નાનો સહયોગ,</span><em data-cms-key="donation.impact.highlight">મોટી સેવા</em></h2><p data-cms-key="donation.impact.description">દરેક દાનનો પારદર્શક રીતે સમૂહલગ્નની વ્યવસ્થા, નવદંપતીને સહાય અને સમાજકલ્યાણ માટે ઉપયોગ થાય છે.</p>
+        <div class="impact-pills" data-cms-collection="donation-pills"><div><strong>100%</strong><span>પારદર્શક ઉપયોગ</span></div><div><strong>₹501+</strong><span>સહાયની શરૂઆત</span></div><div><strong>2027</strong><span>સમૂહલગ્ન માટે સહાય</span></div></div>
+        <div class="donation-note"><span>✦</span><p data-cms-key="donation.impact.note">દરેક યોગદાન માટે સત્તાવાર પહોંચ અને ઉપયોગ અંગેની માહિતી આપવામાં આવે છે.</p></div>
+      </div>
+      <form class="donation-form reveal delay-1" id="donation-payment-form">
+        <div class="form-head"><div><span class="eyebrow" data-cms-key="donation.form.eyebrow">સુરક્ષિત યોગદાન</span><h3 data-cms-key="donation.form.heading">દાન કરો</h3></div><span>Razorpay secure checkout</span></div>
+        <label for="donation-amount">દાનની રકમ (₹) *</label>
+        <div class="amount-options" data-cms-collection="donation-amounts"><button type="button" data-amount="501">₹501</button><button type="button" data-amount="1100">₹1,100</button><button type="button" data-amount="2100">₹2,100</button><button type="button" data-amount="5100">₹5,100</button></div>
+        <label>પસંદગીની રકમ (₹)<input id="donation-amount" type="number" name="amount" min="1" max="1000000" step="0.01" inputmode="decimal" required placeholder="જેમ કે 1100"></label>
+        <div class="form-grid">
+          <label>પૂરું નામ *<input type="text" name="name" maxlength="120" autocomplete="name" required></label>
+          <label>મોબાઇલ નંબર *<input type="tel" name="phone" maxlength="20" pattern="[+0-9 ()-]{10,20}" autocomplete="tel" required placeholder="+91 99982 01643"></label>
+          <label class="full">ઇમેઇલ *<input type="email" name="email" maxlength="254" autocomplete="email" required placeholder="you@example.com"></label>
+          <label class="full">દાનનો હેતુ *
+            <select name="purpose" required>
+              <option value="">પસંદ કરો</option>
+              <option value="general">સામાન્ય સેવા</option>
+              <option value="samuhlagna">સમૂહલગ્ન</option>
+              <option value="education">શિક્ષણ સહાય</option>
+              <option value="medical">આરોગ્ય સહાય</option>
+              <option value="other">અન્ય</option>
+            </select>
+          </label>
+          <label class="full">વધારાની નોંધ (વૈકલ્પિક)<textarea name="note" rows="3" maxlength="250"></textarea></label>
+        </div>
+        <label class="payment-consent"><input type="checkbox" name="consent" required> મારી આપેલી વિગતો સાચી છે અને હું Razorpay checkoutમાં ચુકવણી પૂર્ણ કરવા સંમત છું.</label>
+        <button class="btn btn-dark" type="submit"><span data-cms-key="donation.form.submit">દાન માટે આગળ વધો</span> <span>→</span></button>
+        <p class="form-status" id="donation-payment-status" role="status" aria-live="polite"></p>
+        <small>ચુકવણી Razorpayના સુરક્ષિત checkoutમાં થશે. કાર્ડ/UPIની વિગતો આ website પર દાખલ કરાતી નથી.</small>
+      </form>
+    </div></section>
+    <section class="section donation-uses"><div class="container"><div class="section-head reveal"><div><span class="eyebrow" data-cms-key="donation.uses.eyebrow">દાનનો ઉપયોગ ક્યાં થાય છે?</span><h2><span data-cms-key="donation.uses.heading">તમારું દાન</span> <em data-cms-key="donation.uses.highlight">ક્યાં જશે?</em></h2></div><p data-cms-key="donation.uses.description">દરેક રૂપિયો સામાજિક સેવા અને સન્માનજનક વ્યવસ્થા માટે વપરાય છે.</p></div><div class="uses-grid" data-cms-collection="donation-uses">
+      <article class="glass-card reveal"><span>01</span><h3>લગ્નની વ્યવસ્થા</h3><p>મંડપ, મુહૂર્ત, વિધિ અને મહેમાનગતિ.</p></article><article class="glass-card reveal delay-1"><span>02</span><h3>દંપતીને સહાય</h3><p>વસ્ત્રો, જીવનજરૂરી વસ્તુઓ અને સન્માનજનક સહાય.</p></article><article class="glass-card reveal delay-2"><span>03</span><h3>સામાજિક સેવા</h3><p>સમાજકલ્યાણ અને ભાવિ સેવાકાર્યો.</p></article>
+    </div></div></section>
+    <section class="cta-section"><div class="cta-bg"></div><div class="container cta-content reveal"><span class="eyebrow light" data-cms-key="donation.cta.eyebrow">નાનું યોગદાન, કાયમી પરિવર્તન</span><h2><span data-cms-key="donation.cta.heading">સેવાનો</span> <em data-cms-key="donation.cta.highlight">હાથ</em> આપો</h2><p data-cms-key="donation.cta.description">તમારો સહયોગ કોઈને માનવીય ગૌરવ સાથે નવો આરંભ આપશે.</p><a class="btn btn-primary" href="#top" data-cms-href="donation.cta.button_url"><span data-cms-key="donation.cta.button">દાન કરો</span> <span>↗</span></a></div></section>
+  </main>
+  <footer class="site-footer"><div class="container footer-grid"><div><a class="brand footer-brand" href="index.html"><img class="brand-logo" src="assets/gadhav-logo.png" alt="માધવ સેવા ટ્રસ્ટ logo" data-cms-key="global.logo"><span><strong data-cms-key="global.brand">માધવ સેવા ટ્રસ્ટ</strong><small data-cms-key="global.tagline">સેવા • સંસ્કાર • સમાજ</small></span></a><p data-cms-key="global.footer_description">સેવા, સંસ્કાર અને સમાજ — દરેક પરિવાર સુધી સેવા પહોંચાડવાનો સંકલ્પ.</p></div><div><h4>મેનુ</h4><a href="about.html">પરિચય</a><a href="services.html">સેવાઓ</a><a href="gallery.html">ગેલેરી</a><a href="donation.html">દાન</a></div><div><h4>સંપર્ક</h4><p><span data-cms-key="global.address">ગાંધીનગર · ધડુસિયા મઠ, બાયડ</span><br><span data-cms-key="global.phone">+91 99982 01643</span></p><a href="https://wa.me/919998201643" data-cms-href="global.whatsapp_url">WhatsApp પર સંદેશ</a></div><div><h4>સામાજિક માધ્યમો</h4><a href="#" data-cms-href="global.social_instagram">Instagram ↗</a><a href="#" data-cms-href="global.social_facebook">Facebook ↗</a><a href="#" data-cms-href="global.social_youtube">YouTube ↗</a></div></div><div class="container footer-bottom"><span>© <span class="year">2026</span> <span data-cms-key="global.brand">માધવ સેવા ટ્રસ્ટ</span></span><span data-cms-key="global.footer_blessing">॥ જય શ્રી ગુરુ ॥</span></div><div class="container footer-credit"><span>Designed by</span><strong data-cms-key="global.footer_credit">Dwarkesh Webdesign</strong></div></footer>
+  <a class="whatsapp" href="https://wa.me/919998201643" data-cms-href="global.whatsapp_url" aria-label="WhatsApp પર સંપર્ક">✆</a><script src="js/site-theme-engine.js"></script><script src="js/site-cms.js"></script><script src="js/main.js"></script><script src="https://checkout.razorpay.com/v1/checkout.js"></script><script src="js/payment.js"></script>
+</body>
+</html>
