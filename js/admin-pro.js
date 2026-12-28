@@ -1020,7 +1020,7 @@
       </div>
       <p style="margin:0 0 14px;color:var(--text-muted);font-size:13px;">Set or change the email ID and secret password used to unlock your separate <strong>Payment Record</strong> vault page. Passwords are bcrypt-hashed on the server and never stored in frontend code.</p>
       <form id="pr-cred-form" class="form-grid" style="max-width:560px">
-        <label class="g-field full">Allowed Email ID<input id="pr-cred-email" type="email" value="sohamprajapati08@gmail.com" required></label>
+        <label class="g-field full">Allowed Email ID<input id="pr-cred-email" type="email" placeholder="Enter authorized email" required></label>
         <label class="g-field full">New Secret Password (min 6 chars)<input id="pr-cred-secret" type="password" minlength="6" autocomplete="new-password" placeholder="Enter new secret password" required></label>
         <div class="full"><button class="g-btn g-btn-primary" type="submit">Update Payment Record Login</button></div>
       </form>

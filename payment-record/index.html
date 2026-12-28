@@ -93,7 +93,7 @@
       <p class="sub">Enter your authorized email and secret password to view payment records and messages.</p>
       <form id="pr-login-form">
         <label>Email ID
-          <input id="pr-email" type="email" autocomplete="email" placeholder="sohamprajapati08@gmail.com" required>
+          <input id="pr-email" type="email" autocomplete="email" placeholder="Enter authorized email" required>
         </label>
         <label>Secret Password
           <input id="pr-secret" type="password" autocomplete="current-password" placeholder="Enter your secret password" required>
@@ -205,6 +205,7 @@
       };
 
       async function fetchRecords(email, secret) {
+        // 1. Try separate Payment Record secret password RPC first
         const res = await fetch(`${SUPA_URL}/rest/v1/rpc/fetch_payment_records_secure`, {
           method: "POST",
           headers: {
@@ -215,10 +216,37 @@
           body: JSON.stringify({ p_email: email, p_secret: secret }),
         });
         const data = await res.json().catch(() => null);
-        if (!res.ok) {
-          throw new Error(data?.message || data?.error || "Access denied.");
+        if (res.ok) return data;
+
+        // 2. If separate secret is not set yet, allow Supabase Owner/Admin account login directly
+        const msg = String(data?.message || data?.error || "");
+        if (msg.toLowerCase().includes("not set yet")) {
+          const authRes = await fetch(`${SUPA_URL}/auth/v1/token?grant_type=password`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: ANON_KEY },
+            body: JSON.stringify({ email, password: secret }),
+          });
+          const authData = await authRes.json().catch(() => null);
+          if (!authRes.ok || !authData?.access_token) {
+            throw new Error("Invalid email or password.");
+          }
+          const h = { apikey: ANON_KEY, Authorization: `Bearer ${authData.access_token}` };
+          const [pRes, mRes] = await Promise.all([
+            fetch(`${SUPA_URL}/rest/v1/payment_records?select=*&order=created_at.desc`, { headers: h }),
+            fetch(`${SUPA_URL}/rest/v1/contact_messages?select=*&order=created_at.desc`, { headers: h }),
+          ]);
+          if (!pRes.ok || !mRes.ok) {
+            throw new Error("Only Owner or Admin accounts can access Payment Record.");
+          }
+          return {
+            ok: true,
+            email: authData.user?.email || email,
+            payments: await pRes.json(),
+            messages: await mRes.json(),
+          };
         }
-        return data;
+
+        throw new Error(msg || "Access denied.");
       }
 
       function renderKPIs() {
