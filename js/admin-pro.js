@@ -188,6 +188,20 @@
   }
 
   async function loadCmsState() {
+    if (window.MadhavSupabase?.isConfigured() && window.MadhavSupabase?.getSession()) {
+      try {
+        const supaEntries = await window.MadhavSupabase.loadAllEntries();
+        state.cms = {
+          content: state.cms.content || [],
+          entries: supaEntries,
+          collections: [],
+          submissions: [],
+        };
+        return;
+      } catch (e) {
+        toast(e.message || "Could not load Supabase entries.", "error");
+      }
+    }
     try {
       const data = await apiReq("?admin=1");
       state.cms = {
@@ -213,19 +227,28 @@
   async function upsertEntry(record, mode = "replace", note = "Entry saved") {
     const prev = state.cms.entries.find((e) => e.id === record.id);
     if (prev) saveRevision("entry", prev.id, prev, note);
-    const saved = await apiReq("", { method: "PUT", body: { action: "entry-upsert", record, mode } });
+    let saved;
+    if (window.MadhavSupabase?.isConfigured() && window.MadhavSupabase?.getSession()) {
+      saved = await window.MadhavSupabase.saveEntry(record);
+    } else {
+      saved = await apiReq("", { method: "PUT", body: { action: "entry-upsert", record, mode } });
+    }
     const i = state.cms.entries.findIndex((e) => e.id === saved.id);
     if (i >= 0) state.cms.entries[i] = saved; else state.cms.entries.push(saved);
     logActivity("entry.saved", record.collection, saved.id, saved.title);
-    toast("Entry saved!", "success");
+    toast("Saved to Supabase!", "success");
     return saved;
   }
 
   async function removeEntry(id, collection, title) {
-    await apiReq("", { method: "PUT", body: { action: "entry-delete", id } });
+    if (window.MadhavSupabase?.isConfigured() && window.MadhavSupabase?.getSession()) {
+      await window.MadhavSupabase.deleteEntry(id, collection);
+    } else {
+      await apiReq("", { method: "PUT", body: { action: "entry-delete", id } });
+    }
     state.cms.entries = state.cms.entries.filter((e) => e.id !== id);
     logActivity("entry.deleted", collection, id, title);
-    toast("Deleted.", "success");
+    toast("Deleted from Supabase.", "success");
   }
 
   async function uploadMedia(file) {
