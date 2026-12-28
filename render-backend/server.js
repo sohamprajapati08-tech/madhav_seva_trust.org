@@ -48,11 +48,19 @@ function httpError(statusCode, message) {
   return err;
 }
 
+function isAllowedOrigin(origin) {
+  if (!origin) return false;
+  if (ALLOWED_ORIGINS.has("*") || ALLOWED_ORIGINS.has(origin)) return true;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
+  if (/^https:\/\/[a-z0-9-]+--madhavsevatrustgandhinagar\.netlify\.app$/i.test(origin)) return true;
+  return false;
+}
+
 function corsHeaders(req) {
   const origin = req.headers.origin;
-  const allow = origin && (ALLOWED_ORIGINS.has(origin) || ALLOWED_ORIGINS.has("*"))
+  const allow = isAllowedOrigin(origin)
     ? origin
-    : Array.from(ALLOWED_ORIGINS)[0] || "*";
+    : Array.from(ALLOWED_ORIGINS)[0] || "https://madhavsevatrustgandhinagar.netlify.app";
   return {
     "Access-Control-Allow-Origin": allow,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
